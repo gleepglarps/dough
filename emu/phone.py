@@ -85,12 +85,25 @@ def order(path,b):   # what the page may ask for
         send('restart '+S+'boot.sav'); return do('sim -' if gone else 'sim %s|%s'%(n,t))
     return False
 tray=threading.Lock()
-def card(path):
+def blank():   # an empty 2 GB card, if there is none yet
+    if not os.path.exists(CARD): k=Card(CARD+'.new'); k.make(1900); k.close(); os.replace(CARD+'.new',CARD)
+def card(path,q,b):
     with tray:
-        if path=='/card/out': return do('sd -')
+        if path=='/card/out':
+            if 'make' in q: blank()
+            return do('sd -')
         if path=='/card/in':
-            if not os.path.exists(CARD): k=Card(CARD+'.new'); k.make(1900); k.close(); os.replace(CARD+'.new',CARD)
+            blank()
             return do('sd '+CARD)
+        if path=='/card/put':   # only while it is out of the phone: two writers would spoil it
+            n=re.sub(r'[\\/:*?"<>|\x00-\x1f]','_',q.get('name',[''])[0]).strip('. ')
+            e=os.path.splitext(n)[1][:12]; n=n[:-len(e)][:100]+e if e else n[:100]
+            if not n or not os.path.exists(CARD) or info().get('card',True): return False
+            k=Card(CARD)
+            try:
+                if len(b)+65536>k.free(): return False
+                k.write(n,b); return True
+            finally: k.close()
     return False
 class H(http.server.BaseHTTPRequestHandler):
     protocol_version='HTTP/1.1'
@@ -123,10 +136,10 @@ class H(http.server.BaseHTTPRequestHandler):
         self.out(b'',code=404)
     def do_POST(self):
         n=int(self.headers.get('Content-Length',0))
-        if not self.ok() or self.headers.get('X-Phone')!='1' or n>1<<20: self.close_connection=True; return self.out(b'',code=403)
+        if not self.ok() or self.headers.get('X-Phone')!='1' or n>(1<<31 if self.path.startswith('/card/put?') else 1<<20): self.close_connection=True; return self.out(b'',code=403)
         b=self.rfile.read(n); u=urllib.parse.urlsplit(self.path)
         if u.path.startswith('/card/'):
-            try: r=card(u.path)
+            try: r=card(u.path,urllib.parse.parse_qs(u.query),b)
             except OSError: r=False
             return self.out(b'1' if r else b'0')
         if u.path in ('/call','/hangup','/signal','/battery','/answer','/message','/sim'): return self.out(b'1' if order(u.path,b) else b'0')
