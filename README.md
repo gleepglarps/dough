@@ -78,4 +78,4 @@ LG, KP500 and Cookie are trademarks or product names of LG Electronics and are u
 
 ---
 
-dough because cookie lmao
+dough because the phone is often called cookie lmao, this project is, as you can infer from the style of writing above, turboclauded, expect no support of any kind, its just me being bored on new year's eve and having tokens to waste, i had this phone as my first phone as a child, don't rely on it, don't eat it, and so on
