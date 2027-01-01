@@ -1,0 +1,136 @@
+F:/LGAPP
+F:/LGAPP/Bluetooth
+F:/LGAPP/Bluetooth/VCard
+F:/LGAPP/Bluetooth/VCard/Entry
+F:/LGAPP/Bluetooth/VCard/List
+F:/LGAPP/Bluetooth/VCard/List/CCH
+F:/LGAPP/Bluetooth/VCard/List/ICH
+F:/LGAPP/Bluetooth/VCard/List/MCH
+F:/LGAPP/Bluetooth/VCard/List/OCH
+F:/LGAPP/Bluetooth/VCard/List/PB
+F:/LGAPP/Common
+F:/LGAPP/DMF
+F:/LGAPP/DRM
+F:/LGAPP/DRM/CERT
+F:/LGAPP/DRM/DPRO
+F:/LGAPP/DRM/DUMP
+F:/LGAPP/DRM/DUMP/ROAP
+F:/LGAPP/DRM/IDSYS
+F:/LGAPP/DRM/ISAMDB
+F:/LGAPP/DRM/PENRO
+F:/LGAPP/DRM/ROAP
+F:/LGAPP/Media
+F:/LGAPP/Media/AvatarImages
+F:/LGAPP/Media/AvatarImagesMini
+F:/LGAPP/Media/BUILTIN
+F:/LGAPP/Media/BUILTIN/MUVEE
+F:/LGAPP/Media/BUILTIN/MUVEE/MUSIC
+F:/LGAPP/Media/Bluetooth
+F:/LGAPP/Media/Bluetooth Files
+F:/LGAPP/Media/Common
+F:/LGAPP/Media/Common/Idle
+F:/LGAPP/Media/DB
+F:/LGAPP/Media/DB/SchemaFiles
+F:/LGAPP/Media/DB/SchemaFiles/Recovery
+F:/LGAPP/Media/Documents
+F:/LGAPP/Media/Email
+F:/LGAPP/Media/Email/Attach
+F:/LGAPP/Media/Email/WelcomeBody
+F:/LGAPP/Media/Event sounds
+F:/LGAPP/Media/Factory
+F:/LGAPP/Media/FlashContents
+F:/LGAPP/Media/FlashContents/Default SWFs
+F:/LGAPP/Media/Flex
+F:/LGAPP/Media/Flex/Global
+F:/LGAPP/Media/Flex/OPEN
+F:/LGAPP/Media/Flex/ORG
+F:/LGAPP/Media/Font
+F:/LGAPP/Media/Frames
+F:/LGAPP/Media/Handwriting
+F:/LGAPP/Media/IL_RESERVE
+F:/LGAPP/Media/IL_RESERVE/default
+F:/LGAPP/Media/IL_RESERVE/shortcut
+F:/LGAPP/Media/IL_RESERVE/teaser
+F:/LGAPP/Media/IL_default
+F:/LGAPP/Media/Images
+F:/LGAPP/Media/Images/Avatars Visio
+F:/LGAPP/Media/Images/Default Images
+F:/LGAPP/Media/Java
+F:/LGAPP/Media/Java/Msg
+F:/LGAPP/Media/Java/ams
+F:/LGAPP/Media/Java/ams/private
+F:/LGAPP/Media/Java/ams/rms
+F:/LGAPP/Media/Java/ams/uninst
+F:/LGAPP/Media/Java/backup
+F:/LGAPP/Media/Java/cert
+F:/LGAPP/Media/Java/cert/eplus
+F:/LGAPP/Media/Java/cert/org
+F:/LGAPP/Media/Java/cert/tme
+F:/LGAPP/Media/Java/cert/tmo
+F:/LGAPP/Media/Java/cert/vdf
+F:/LGAPP/Media/Java/image
+F:/LGAPP/Media/Java/sound
+F:/LGAPP/Media/Java/sys
+F:/LGAPP/Media/Java/sys/_capture_
+F:/LGAPP/Media/Java/temp
+F:/LGAPP/Media/Java/ui
+F:/LGAPP/Media/Keytone sounds
+F:/LGAPP/Media/Keytone sounds/IVT
+F:/LGAPP/Media/Language
+F:/LGAPP/Media/Ldb
+F:/LGAPP/Media/MMS
+F:/LGAPP/Media/MMS/Attach
+F:/LGAPP/Media/MMS/Templates
+F:/LGAPP/Media/MMS/Templates/Template1
+F:/LGAPP/Media/MMS/Templates/Template2
+F:/LGAPP/Media/MMS/Templates/Template3
+F:/LGAPP/Media/MMS/Templates/Template4
+F:/LGAPP/Media/MMS/Templates/Template5
+F:/LGAPP/Media/Midis
+F:/LGAPP/Media/Midis/MsgTone
+F:/LGAPP/Media/Midis/RingTone
+F:/LGAPP/Media/Others
+F:/LGAPP/Media/Pafs
+F:/LGAPP/Media/Pafs/Black
+F:/LGAPP/Media/Pafs/Pink
+F:/LGAPP/Media/Pafs/White
+F:/LGAPP/Media/PipeGame
+F:/LGAPP/Media/Playlists
+F:/LGAPP/Media/Sounds
+F:/LGAPP/Media/Sounds/Default Sounds
+F:/LGAPP/Media/Sounds/Default sounds/Message tones
+F:/LGAPP/Media/Sounds/Default sounds/Other tones
+F:/LGAPP/Media/Sounds/Default sounds/Ring tones
+F:/LGAPP/Media/Theme
+F:/LGAPP/Media/ThumbGallery
+F:/LGAPP/Media/ThumbImages
+F:/LGAPP/Media/VE_Image
+F:/LGAPP/Media/VE_Image/Temp
+F:/LGAPP/Media/Videos
+F:/LGAPP/Media/Videos/Default Videos
+F:/LGAPP/Media/WISE
+F:/LGAPP/Media/WISE/T9
+F:/LGAPP/Media/WISE/T9/kdb
+F:/LGAPP/Media/WISE/T9/ldb
+F:/LGAPP/Media/XT9DB
+F:/LGAPP/Media/swf
+F:/LGAPP/Obigo
+F:/LGAPP/Obigo/brs
+F:/LGAPP/Obigo/brs/bookmark
+F:/LGAPP/Obigo/brs/hist
+F:/LGAPP/Obigo/brs/offline
+F:/LGAPP/Obigo/ids
+F:/LGAPP/Obigo/ids/storage
+F:/LGAPP/Obigo/ref
+F:/LGAPP/Obigo/ref/theme
+F:/LGAPP/Obigo/ref/theme/0
+F:/LGAPP/Obigo/ref/theme/1
+F:/LGAPP/Obigo/ref/theme/2
+F:/LGAPP/Obigo/ref/theme/3
+F:/LGAPP/Obigo/rss
+F:/LGAPP/Obigo/stk
+F:/LGAPP/Obigo/stk/auth
+F:/LGAPP/Obigo/stk/cache
+F:/LGAPP/Obigo/stk/cookie
+F:/LGAPP/Pso
+F:/LGAPP/Pxo

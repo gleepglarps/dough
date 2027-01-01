@@ -1,0 +1,9 @@
+Solar Icons Set, by 480 Design
+https://www.figma.com/community/file/1166831539721848736
+
+Licensed under Creative Commons Attribution 4.0 International (CC BY 4.0)
+https://creativecommons.org/licenses/by/4.0/
+There you find the whole license, which also says that the icons come without any warranties.
+
+Changed for Prism: the lines of the outlined icons are 1.75 wide instead of 1.5, for a grid of 24, and those of
+the small plus, X, checkmark and up-and-down arrows 2.75 or 3.

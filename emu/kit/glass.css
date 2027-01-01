@@ -1,0 +1,305 @@
+/*
+ * The look of Prism, for other apps. Change the accent here, or in a style sheet of your own after this one; leave the rest as it is, as the sizes and
+ * corners fit each other. glass.js has to run too: it smooths the corners, and opens menus and dialogs.
+ */
+@font-face { font-family: Inter; src: url('InterVariable.woff2') format('woff2'); font-weight: 100 900; font-display: block; }
+
+:root {
+  font: 13px/1.3 Inter, 'SF Pro', 'SF Pro Text', system-ui, sans-serif;
+
+  --side: clamp(230px, 20.4vw, 330px);   /* the side panes */
+  --settings: max(var(--side), 304px);
+  --gap: 10px;              /* around everything that floats */
+  --pill: 38px;             /* toolbar buttons */
+  --top: 58px;              /* what the toolbar takes of the stage */
+  /* Corners share their middle: those of what lies inside are as much smaller as it lies away from the edge. */
+  --round-panel: 28px;      /* the side panes, and --gap inside them */
+  --round-inside: 18px;
+  --round-popup: 20px;      /* menus and small panels, and --inset inside them */
+  --inset: 6px;
+  --round-item: 14px;
+  --round-dialog: 38px;     /* and --room inside it, --round-inside */
+  --room: 20px;
+  --item: 36px;             /* a line in a menu or a small panel */
+  --control: 28px;          /* fields, pop-up buttons and small buttons */
+
+  --accent: #0074f7;
+  --accent-text: light-dark(#0064d6, #55a8ff);
+  --selection: #0064e1;
+
+  color-scheme: light dark;
+  --text: light-dark(#000000e3, #fffffff2);
+  --muted: light-dark(#000000a1, #ffffffa6);
+  --faint: light-dark(#c4c4ca, #5b5b62);
+  --line: light-dark(#00000014, #ffffff1a);
+  --stage: light-dark(#e9e9ec, #1c1c1e);   /* one plain color behind everything */
+  --box: light-dark(#ffffff8c, #ffffff12);
+  --field: light-dark(#7676801f, #7676803d);
+  --raised: light-dark(#fff, #6b6b72);
+  --lifted: light-dark(#fff, #55555c);   /* a row that is dragged */
+  --hover: light-dark(#0000000f, #ffffff1f);
+  --chosen: light-dark(#0074f71f, #4a9fff33);
+  --sign: light-dark(#0000004d, #ffffff59);   /* a circle with a sign cut out of it */
+  --danger: light-dark(#d30f22, #ff7a75);
+
+  /* Glass: what lies below shows through, blurred. It has a soft shadow, but no outline and no highlights: those belong to the content. */
+  --glass: light-dark(#fafafc8f, #3a3a4080);
+  --glass-thick: light-dark(#fafafcd1, #2f2f34cc);   /* for menus and dialogs, over anything */
+  --blur: blur(18px) saturate(1.8);
+  --lift: 0 2px 8px light-dark(#0000000a, #0002), 0 8px 26px light-dark(#0000001a, #0005);
+  /* Movement as in iOS: springs. The first goes a little too far and comes back, the second doesn't. (Both take 0.62 s to settle, most of it in the first third.) */
+  --spring: 0.62s linear(0, 0.062, 0.204, 0.375, 0.542, 0.688, 0.805, 0.894, 0.955, 0.995, 1.018, 1.029, 1.032, 1.03, 1.025, 1.02, 1.014, 1.01, 1.006, 1.003, 1.001, 1, 0.999, 0.999, 0.999, 0.999, 1);
+  --glide: 0.62s linear(0, 0.059, 0.184, 0.326, 0.462, 0.58, 0.678, 0.756, 0.818, 0.865, 0.901, 0.927, 0.947, 0.962, 0.972, 0.98, 0.986, 0.99, 0.993, 0.995, 0.996, 0.997, 0.998, 0.999, 0.999, 0.999, 1);
+  --lift-high: 0 12px 48px light-dark(#0003, #0009);   /* menus and dialogs */
+}
+
+body {
+  font-optical-sizing: auto;
+  font-feature-settings: 'cv03', 'cv04', 'cv06', 'cv10', 'cv11';   /* open six, open nine, simplified u, capital G with spur, single-storey a */
+}
+:root[data-theme=light] { color-scheme: light; }
+:root[data-theme=dark] { color-scheme: dark; }
+/* Ink on glass has a little of the color behind it. Set --below on a glass element that lies over a color or a picture (its mean color). */
+@supports (color: oklch(from red l c h)) {
+  .glass {
+    --text: light-dark(oklch(from var(--below, var(--stage)) 0.18 min(c * 0.5, 0.07) h / 0.92), oklch(from var(--below, var(--stage)) 0.985 min(c * 0.12, 0.02) h / 0.96));
+    --muted: light-dark(oklch(from var(--below, var(--stage)) 0.25 min(c * 0.75, 0.095) h / 0.73), oklch(from var(--below, var(--stage)) 0.92 min(c * 0.4, 0.06) h / 0.68));
+    color: var(--text);
+  }
+}
+
+/* ---- Everything */
+/* Write `border-radius` as usual: glass.js smooths it, by an outline for each box in --smooth. No `border` on what is round: use an inset shadow. */
+@property --smooth { syntax: '*'; inherits: false; }
+*, ::before, ::after { box-sizing: border-box; border-shape: var(--smooth, none); }
+* { scrollbar-width: thin; }
+html, body { height: 100%; margin: 0; }
+body { color: var(--text); background: var(--stage); overflow: hidden; overscroll-behavior: none; scrollbar-color: #88888e80 transparent; -webkit-user-select: none; user-select: none; }
+input, textarea, .text, .dialog :is(p, dd, dt), .notice { -webkit-user-select: text; user-select: text; }
+h1, h2, h3, p, ul, ol, dl, dd, figure, fieldset, dialog { margin: 0; padding: 0; border: 0; font: inherit; }
+ul, ol { list-style: none; }
+.muted { color: var(--muted); }
+.icon { display: inline-flex; flex: none; }
+.icon svg { width: 100%; height: 100%; }
+
+/* ---- Glass. (A blur doesn't follow --smooth by itself, so it's a layer of its own, cut to --glass-edge. So what is glass can't scroll: a .scroll in it does.) */
+.glass { --glass-edge: var(--smooth); position: relative; isolation: isolate; box-shadow: var(--lift); }
+.glass::before { content: ''; position: absolute; inset: 0; z-index: -1; border-shape: none; border-radius: inherit; clip-path: var(--glass-edge, none); background: var(--glass); -webkit-backdrop-filter: var(--blur); backdrop-filter: var(--blur); }
+:is(.popup, .dialog) { --glass: var(--glass-thick); --blur: blur(30px) saturate(1.9); box-shadow: var(--lift-high); }
+
+/* ---- The window: the stage is all of it, and everything else floats over it. */
+.window { position: relative; height: 100%; overflow: clip; --left: var(--gap); --right: var(--gap); transition: --left var(--glide), --right var(--glide); }
+@property --left { syntax: '<length>'; inherits: true; initial-value: 0px; }
+@property --right { syntax: '<length>'; inherits: true; initial-value: 0px; }
+.window[data-left=open] { --left: calc(var(--side) + 2 * var(--gap)); }
+.window:has(> .pane.right) { --right: calc(var(--settings) + 2 * var(--gap)); }
+/* What scrolls on it goes on below the bar and beside the panes. */
+.stage { position: absolute; inset: 0; overflow: auto; padding: calc(var(--top) + 6px) var(--right) 32px var(--left); }
+/* As it does, it fades and blurs away there. */
+.edge { position: absolute; z-index: 1; inset: 0 0 auto; height: 72px; pointer-events: none; opacity: 0; transition: opacity 0.2s; background: linear-gradient(var(--stage) 10%, transparent); }
+.edge i { position: absolute; inset: 0; }
+.edge i:nth-child(1) { backdrop-filter: blur(1px); mask: linear-gradient(#000 60%, transparent); }
+.edge i:nth-child(2) { backdrop-filter: blur(3px); mask: linear-gradient(#000 35%, transparent 80%); }
+.edge i:nth-child(3) { backdrop-filter: blur(6px); mask: linear-gradient(#000 10%, transparent 55%); }
+.window[data-under] > .edge { opacity: 1; }
+.toolbar { position: absolute; z-index: 2; top: 0; left: calc(var(--left) - var(--gap)); right: calc(var(--right) - var(--gap)); display: flex; align-items: center; gap: 8px; padding: var(--gap); pointer-events: none; }
+.toolbar > * { pointer-events: auto; }
+/* The name gives way before any control does. */
+.toolbar > .title { flex: 0 9999 auto; min-width: 0; margin-right: auto; padding: 0 28px 0 7px; overflow: hidden; white-space: nowrap; font-size: 14px; font-weight: 600; mask: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+/* A slim bar at the foot of the stage. */
+.foot-bar { position: absolute; z-index: 2; bottom: 0; left: var(--left); right: var(--right); display: flex; justify-content: center; gap: 8px; padding: var(--gap); pointer-events: none; }
+.foot-bar > * { pointer-events: auto; }
+.pane { position: absolute; z-index: 3; top: var(--gap); bottom: var(--gap); border-radius: var(--round-panel); }
+.pane.left { left: var(--gap); width: var(--side); display: grid; grid-template-rows: minmax(0, 1fr) auto; transition: translate var(--glide), visibility 0.4s; }
+.pane.right { right: var(--gap); width: var(--settings); }
+.window[data-left=closed] > .pane.left { translate: calc(-100% - 4 * var(--gap)); visibility: hidden; }
+.dim { display: none; }
+.scroll { overflow: auto; border-radius: inherit; min-height: 0; }
+.pane > .scroll { height: 100%; padding: var(--gap); scrollbar-width: none; }
+.pane .foot { display: flex; justify-content: space-between; padding: 8px var(--gap) var(--gap); }
+.pane .foot button { width: 34px; height: 34px; border-radius: 99px; }
+
+/* ---- Buttons */
+button, input, textarea { font: inherit; color: inherit; }
+button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0; border: 0; background: none; cursor: default; }
+:disabled:not(fieldset) { opacity: 0.4; }
+:is(button, input, textarea, [tabindex]):focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+:root[data-by=pointer] :is(button, [tabindex]):focus-visible { outline: none; }   /* (rings are for the keyboard) */
+.pill { display: inline-flex; align-items: center; flex: none; height: var(--pill); border-radius: 99px; }
+.pill:has(> button):not(.segments) { padding: 4px; }
+.pill > button { min-width: 34px; height: 100%; padding: 0; border-radius: 99px; }
+button.pill { padding: 0 17px; }
+.round { width: var(--pill); height: var(--pill); flex: none; border-radius: 99px; }
+/* The one thing to do: only one on a screen. */
+.main { color: #fff; background: var(--accent); box-shadow: 0 4px 16px color-mix(in srgb, var(--accent) 30%, transparent); font-weight: 600; }
+.main:not(:disabled):hover { filter: brightness(1.08); }
+.small { height: var(--control); padding: 0 11px; flex: none; border-radius: 99px; background: var(--field); font-size: 12px; font-weight: 500; }
+.small:has(> .icon:first-child) { gap: 5px; padding-left: 9px; }
+.small.only { width: var(--control); padding: 0; }
+.plain { background: var(--field); }
+:is(.pill > button, .small, .pane .foot button, .item, .plain, .link):not(:disabled, [aria-pressed=true], [aria-selected=true], .main):hover { background-color: var(--hover); }
+.round.glass:not(.main):hover { --glass: light-dark(#ffffffc4, #55555c99); }
+/* (Everything gives a little when it's pressed.) */
+:is(.round, .main, .small, .pill > button, button.pill, .pane .foot button) { transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1); }
+:is(.round, .main, .small, .pill > button, button.pill, .pane .foot button):not(:disabled):active { scale: 0.94; }
+
+/* ---- Controls */
+/* One of a few: <span class="pill segments" role="group" aria-label="…"><button aria-pressed="true">…. glass.js adds what is raised, and slides it. */
+.segments { position: relative; height: var(--control); padding: 2px; background: var(--field); font-size: 12px; }
+.segments.glass { height: var(--pill); padding: 4px; background: none; font-size: 13px; }
+.segments > button { position: relative; min-width: 28px; padding: 0 9px; }
+.segments.glass > button { padding: 0 15px; }
+.segments > button[aria-pressed=true] { font-weight: 600; }
+.segments [data-text] { display: grid; }   /* (as wide as when it's bold, so that nothing beside it moves) */
+.segments [data-text]::after { content: attr(data-text); height: 0; overflow: hidden; visibility: hidden; font-weight: 600; }
+.thumb { position: absolute; top: 0; left: 0; border-radius: 99px; background: var(--raised); box-shadow: 0 1px 4px #0002; transition: translate var(--spring), width var(--spring), opacity 0.2s; }
+/* Shows what is chosen, and opens a menu. */
+.select { gap: 4px; height: var(--control); max-width: 100%; padding: 0 7px 0 11px; border-radius: 99px; background: var(--field); font-size: 12px; font-weight: 500; }
+.select:not(:disabled):is(:hover, [aria-expanded=true]) { background: var(--hover); }
+.select > .icon { opacity: 0.55; }
+/* <label class="field number"><input inputmode="decimal"> pt</label> */
+.field { display: inline-flex; align-items: center; gap: 2px; min-width: 0; height: var(--control); padding: 0 11px; border-radius: 99px; background: var(--field); color: var(--muted); font-size: 12px; }
+.field input { flex: 1; width: 100%; min-width: 0; padding: 0; border: 0; outline: 0; background: none; color: var(--text); }
+.field:has(:focus-visible) { box-shadow: 0 0 0 2px var(--accent); }
+.field.number { width: 72px; flex: none; padding: 0 9px; }
+.field.number input { text-align: right; font-variant-numeric: tabular-nums; }
+.field.large { height: var(--pill); padding: 0 15px; font-size: 14px; }
+::placeholder { color: var(--muted); opacity: 1; }
+textarea { width: 100%; padding: 12px 14px; border: 0; outline-offset: -2px; border-radius: var(--round-inside); background: var(--box); line-height: 1.45; resize: none; }
+input[role=switch] { appearance: none; position: relative; width: 42px; height: 20px; flex: none; margin: 0; border-radius: 99px; background: var(--faint); transition: background 0.2s; }
+input[role=switch]::after { content: ''; position: absolute; top: 2px; left: 2px; width: 25px; height: 16px; border-radius: 99px; --smooth: var(--smooth-knob); background: #fff; box-shadow: 0 1px 3px #0003; transition: left 0.3s cubic-bezier(0.3, 1.4, 0.5, 1), scale 0.2s, box-shadow 0.15s; }
+input[role=switch]:checked { background: var(--accent); }
+input[role=switch]:checked::after { left: 15px; }
+input[role=switch]:active::after { scale: 1.15; box-shadow: 0 1px 2px #0002, 0 3px 9px #0004; }
+input[type=checkbox]:not([role=switch]) { appearance: none; display: grid; width: 20px; height: 20px; flex: none; margin: 0; border-radius: 99px; background: var(--field); box-shadow: inset 0 0 0 1.5px var(--faint); transition: background 0.2s, box-shadow 0.2s, scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1); }
+input[type=checkbox]:not([role=switch]):checked { background: var(--accent); box-shadow: none; }
+input[type=checkbox]:not([role=switch])::before { content: ''; width: 9px; height: 5px; margin: 6px 0 0 5.5px; border: solid #fff; border-width: 0 0 2px 2px; rotate: -45deg; scale: 0; transition: scale var(--spring); }
+input[type=checkbox]:not([role=switch]):checked::before { scale: 1; }
+input[type=checkbox]:active { scale: 0.92; }
+/* A slider is for what is felt rather than typed, such as volume or color. Set --at to its share of 0 to 1: glass.js does. */
+input[type=range] { appearance: none; position: relative; width: 100%; min-width: 60px; height: 22px; margin: 0; background: none; }
+input[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; background: linear-gradient(90deg, var(--accent) calc(100% * var(--at, 0.5)), var(--faint) 0); }
+input[type=range]::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 99px; background: #fff; box-shadow: 0 1px 5px #0005; transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1); }
+input[type=range]:active::-webkit-slider-thumb { scale: 1.15; }
+input[type=range]::-moz-range-track { height: 6px; border-radius: 99px; background: linear-gradient(90deg, var(--accent) calc(100% * var(--at, 0.5)), var(--faint) 0); }
+input[type=range]::-moz-range-thumb { width: 20px; height: 20px; border: 0; border-radius: 99px; background: #fff; box-shadow: 0 1px 5px #0005; }
+
+/* ---- Lists and settings */
+/* A list to choose from, in the left pane. */
+.item { position: relative; display: flex; align-items: center; gap: 9px; width: 100%; min-height: 40px; padding: 0 12px; border-radius: var(--round-inside); text-align: left; }
+.item > .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.item > :is(.icon, .detail) { color: var(--muted); }
+.item[aria-selected=true] { color: #fff; background: var(--selection); }
+.item[aria-selected=true] > :is(.icon, .detail) { color: #ffffffd0; }
+/* A piece of content that can be pressed: a note, a photo, a recipe. In a grid: <div class="tiles">. Its color is its own. */
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 12px; }
+.tile { display: grid; justify-content: stretch; align-content: start; gap: 6px; min-width: 0; padding: 18px; border-radius: 26px; background: var(--box); text-align: left; line-height: 1.45; transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.tile:active { scale: 0.97; }
+/* Settings: <section><h2>…</h2><div class="card"><div class="row">icon, .name, .control */
+section > h2 { margin: 20px 15px 8px; font-weight: 600; }
+section:first-child > h2 { margin-top: 10px; }
+.card { border-radius: var(--round-inside); background: var(--box); }
+.row { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px; min-height: 52px; padding: 12px 14px; }
+.row > .icon { color: var(--muted); }
+.row > .name { min-width: 0; }
+.row > .control { display: inline-flex; align-items: center; gap: 6px; min-width: 0; margin-left: auto; }
+.row + .row::before, .reveal + .row::before, .reveal .row::before { content: ''; position: absolute; top: 0; left: 14px; right: 14px; border-top: 1px solid var(--line); }
+.row:has(> .icon:first-child)::before { left: 40px !important; }
+/* A setting that is only there while it does something: put .open on it. */
+.reveal { display: grid; grid-template-rows: 0fr; opacity: 0; visibility: hidden; transition: grid-template-rows var(--spring), opacity 0.2s, visibility 0.36s; }
+.reveal.open { grid-template-rows: 1fr; opacity: 1; visibility: visible; }
+.reveal > div { min-height: 0; overflow: hidden; }
+
+/* ---- Menus, small panels and dialogs */
+.popup { position: fixed; inset: auto; margin: 0; padding: var(--inset); border: 0; border-radius: var(--round-popup); color: var(--text); background: none; overflow: visible; }
+.dialog { position: fixed; width: min(520px, calc(100vw - 24px)); max-height: calc(100vh - 24px); margin: auto; border-radius: var(--round-dialog); color: var(--text); background: none; overflow: visible; }
+.dialog.alert { width: min(340px, calc(100vw - 24px)); }
+.dialog::backdrop { background: light-dark(#0002, #0006); transition: opacity 0.25s; }
+.dialog[open] { display: flex; flex-direction: column; }   /* (no grid: Safari makes one as high as the window) */
+.dialog > * { flex: none; }
+.dialog > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; padding: var(--room) var(--room) 0 calc(var(--room) + 6px); }
+.dialog h2 { font-size: 17px; font-weight: 600; }
+.dialog > .scroll { flex: 1 1 auto; padding: 16px var(--room); border-radius: 0; mask: linear-gradient(#000 calc(100% - 16px), transparent); line-height: 1.45; }
+.dialog.alert > .scroll { padding: 8px calc(var(--room) + 6px) 20px; }
+.dialog > .buttons { display: flex; justify-content: flex-end; gap: 10px; padding: 0 var(--room) var(--room); }
+.menu { display: grid; min-width: 180px; max-height: calc(100vh - 28px); overflow: auto; border-radius: var(--round-item); }
+.menu button { justify-content: flex-start; gap: 9px; min-height: var(--item); padding: 0 14px 0 11px; border-radius: var(--round-item); outline: 0; text-align: left; }
+:root:not([data-by=keyboard]) .menu button:not(:disabled):hover, :root[data-by=keyboard] .menu button:focus { background: var(--hover); }
+.menu button:focus-visible { outline: none; }   /* (the lit line shows it) */
+.menu .sign { display: grid; place-items: center; width: 18px; height: 18px; flex: none; }
+.menu .icon [stroke-width] { stroke-width: 1.95; }
+.menu .name { flex: 1; }
+.menu kbd { margin-left: 20px; color: var(--muted); font: inherit; font-size: 12px; }
+.menu .danger { color: var(--danger); }
+.menu hr { margin: 6px 14px 6px 12px; border: 0; border-top: 1px solid var(--line); }
+/* They grow out of their button on a spring, and shrink back quicker. (If one faded as a whole, its glass would have nothing to blur meanwhile.) */
+:is(.popup, .dialog) { transition: scale var(--spring), box-shadow 0.2s; }
+.popup { transition-duration: 0.46s, 0.15s; }
+:is(.popup, .dialog)::before, :is(.popup, .dialog) > * { transition: opacity 0.2s; }
+@starting-style { .popup:popover-open { scale: 0.4; } .dialog[open] { scale: 0.86; } .dialog[open]::backdrop { opacity: 0; } :is(.popup:popover-open, .dialog[open]) { box-shadow: 0 0 #0000; } :is(.popup:popover-open, .dialog[open])::before, :is(.popup:popover-open, .dialog[open]) > * { opacity: 0; } }
+.going, .going::before, .going > *, .going::backdrop { transition: none !important; }
+.going { pointer-events: none; animation: shrink 0.28s cubic-bezier(0.3, 0, 0.2, 1) forwards; }
+.going::before, .going > *, .going::backdrop { animation: fade 0.22s ease-out forwards; }
+.popup.going { --to: 0.5; animation-duration: 0.21s; }
+.popup.going::before, .popup.going > * { animation-duration: 0.16s; }
+.dialog.going { --to: 0.9; }
+@keyframes shrink { from { scale: var(--from, 1); } to { scale: var(--to); box-shadow: 0 0 #0000; } }
+@keyframes fade { to { opacity: 0; } }
+
+/* What was done, or went wrong. It goes by itself unless something has to be done. */
+.notices { position: absolute; z-index: 4; left: var(--left); right: var(--right); bottom: 58px; display: grid; justify-items: center; gap: 8px; pointer-events: none; }
+.notice { display: flex; align-items: center; gap: 10px; max-width: 420px; padding: 11px 16px 11px 13px; border-radius: var(--round-popup); --glass: var(--glass-thick); pointer-events: auto; transition: translate var(--spring), opacity 0.2s; }
+.notice strong { display: block; font-weight: 600; }
+.notice.gone { opacity: 0; translate: 0 10px; }
+@starting-style { .notice { opacity: 0; translate: 0 16px; } }
+
+/* Nothing there yet: what goes here and how to start, with the button right there. */
+.empty { display: grid; justify-items: center; align-content: center; gap: 6px; min-height: 100%; padding-bottom: var(--top); text-align: center; text-wrap: balance; }
+.empty > .icon { margin-bottom: 6px; color: var(--muted); }
+.empty h2 { font-size: 17px; font-weight: 600; }
+.empty button { margin-top: 12px; }
+
+/* What is held on a touchscreen rises over a dimmed window, with its menu below. */
+.pressed { scale: 0.97; }
+.item, .liftable { transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.lift { position: fixed; inset: 0; width: auto; height: auto; margin: 0; padding: 0; border: 0; color: var(--text); background: none; overflow: visible; touch-action: none; }
+.lift .shade { position: absolute; inset: 0; background: light-dark(#0000002e, #00000080); transition: opacity 0.25s; }
+.lift .copy { position: absolute; filter: drop-shadow(0 8px 20px #00000047); transition: translate var(--spring), scale var(--spring), filter 0.25s, opacity 0.15s; scale: var(--rise, 1.05); }
+.lift .copy > :is(.item, .row):not([aria-selected=true]) { background: light-dark(#fff, #3c3c42); }
+.lift.leaves { pointer-events: none; }
+.lift.leaves .shade, .lift .gone { opacity: 0; }
+.lift.leaves .copy { scale: 1; filter: drop-shadow(0 0 0 #0000); transition: translate 0.28s cubic-bezier(0.3, 0, 0.2, 1), scale 0.28s cubic-bezier(0.3, 0, 0.2, 1), filter 0.25s, opacity 0.15s; }
+@starting-style { .lift .shade { opacity: 0; } .lift .copy { scale: 0.97; filter: drop-shadow(0 0 0 #0000); } }
+
+/* ---- Smaller windows, fingers, and what a system asks for */
+/* The left pane is a drawer over everything. */
+@media (width < 960px) {
+  .window, .window[data-left=open] { --left: var(--gap); }
+  .pane.left { z-index: 6; width: min(330px, 100% - 64px); box-shadow: var(--lift-high); }
+  .dim { display: block; position: absolute; z-index: 5; inset: 0; background: light-dark(#0000003d, #0000008c); transition: opacity 0.3s; }
+  .window[data-left=closed] > .dim { opacity: 0; pointer-events: none; }
+}
+/* The right one lies at the foot. */
+@media (width < 720px) {
+  .window { --gap: 8px; --round-panel: 24px; --round-inside: 16px; }
+  .window:has(> .pane.right) { --right: var(--gap); --sheet: 43dvh; }
+  .pane.right { top: auto; left: var(--gap); width: auto; height: calc(var(--sheet) - var(--gap)); }
+  /* (The stage goes on below it.) */
+  .window:has(> .pane.right) > .stage { padding-bottom: calc(var(--sheet) + 24px); }
+  .window:has(> .pane.right) > :is(.foot-bar, .notices) { bottom: var(--sheet); }
+}
+:is(button, input, label, .item) { touch-action: manipulation; }
+@media (hover: none) {
+  :root { --hover: transparent; --item: 42px; }
+  .menu button:active { --hover: light-dark(#0000000f, #ffffff1f); }
+  .menu kbd { display: none; }
+  .item { min-height: 46px; }
+}
+@media (prefers-reduced-motion: reduce) { *, ::before, ::after { transition: none !important; } }
+@media (prefers-reduced-transparency: reduce) { :root { --glass: light-dark(#f7f7f9, #2b2b2f); --glass-thick: light-dark(#fcfcfd, #2f2f34); } :root, .popup, .dialog { --blur: none; } .edge i { display: none; } }
+/* Without `border-shape` (Safari, Firefox): what isn't glass is cut along --smooth. That also takes its shadow, so rings go inside. */
+@supports not (border-shape: none) {
+  :is(button, input, textarea, [tabindex]):focus-visible { outline-offset: -2px; }
+  .field:has(:focus-visible) { box-shadow: inset 0 0 0 2px var(--accent); }
+  :not(.glass, .popup, .dialog, .notice), :not(.glass, .popup, .dialog, .notice)::before, :not(.glass)::after { clip-path: var(--smooth, none); }
+}

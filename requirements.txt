@@ -1,0 +1,6 @@
+ziglang>=0.17
+unicorn>=2.1
+pycryptodome
+capstone
+numpy
+pillow
