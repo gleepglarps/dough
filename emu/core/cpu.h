@@ -34,3 +34,4 @@ int cpu_run(int n);                                                  // run up t
 void cpu_reset(void); void cpu_flush(void); int cpu_translate(u32 va,int write,int priv,u32 *pa,int *fsr);
 u32 cpu_peek(u32 va);
 void cpu_mode(u32 newcpsr);
+int ctl_trap(u32 at);   // ctl.h: the phone reached the place where its own functions can be run

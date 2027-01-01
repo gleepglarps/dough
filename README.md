@@ -48,12 +48,15 @@ and open <http://127.0.0.1:8500>. The page can only be reached from your own com
 
 - **Screen:** press and drag with the mouse or a finger. If it's dark, press a key first. On the lock screen, hold the padlock.
 - **Keys:** Call, Multitasking and End below the screen; volume at the left; lock and camera at the right.
-- **Screenshot:** the screen alone at 240 × 400, or the whole phone without a background.
-- **Save:** the phone starts from there next time. Without it, changes are gone when you stop the program.
-- **Restart:** switches the phone off and on. What is in its memory stays.
+- **Phone menu:** call the phone, hang up, or text it from any number or name. What you send from the phone shows up at the corner of the window, and calls you make are picked up after a few seconds, unless you turn that off.
+- **SIM card menu:** put in a pretend SIM with your own carrier name, set the signal and battery level, and put in an empty 2 GB memory card. Changing the SIM restarts the phone.
+- **More menu:** save, restart, color and size. Save makes the phone start from there next time; without it, changes are gone when you stop the program. Restart switches it off and on, and keeps what is in its memory.
 - **Real Size** fits the phone to your monitor with the help of a bank card, 1× and 2× are exact to the pixel.
+- **Screenshot:** the screen alone at 240 × 400, or the whole phone without a background.
 
-The camera doesn't work, and opening it can hang the phone; Restart gets it back. There's no network, SIM card or Bluetooth. The clock starts at 1 January 2009.
+Calls and messages never leave your computer, and calls are silent: there is no voice.
+
+The camera doesn't work, and opening it can hang the phone; Restart gets it back. There's no internet or Bluetooth. The clock starts at 1 January 2009.
 
 ## How it works
 

@@ -12,7 +12,7 @@ if __name__=='__main__':
     for x in md.disasm(rd(A,E-A),A):
         n='';s=x.op_str
         if x.mnemonic.startswith('ldr') and '[pc' in s:
-            k=s.split('#')[1].rstrip(']') if '#' in s else '0';k=int(k,0);a=(x.address+(4 if T else 8)&~3)+k;v=struct.unpack('<I',rd(a,4))[0];n=f' ; ={v:#x}{st(v)}'
+            k=s.split('#')[1].rstrip(']!') if '#' in s else '0';k=int(k,0);a=(x.address+(4 if T else 8)&~3)+k;v=struct.unpack('<I',rd(a,4))[0];n=f' ; ={v:#x}{st(v)}'
         elif 'pc, #' in s and x.mnemonic in('add','adr','sub'): a=x.address+8+int(s.split('#')[1],0)*(1 if x.mnemonic!='sub' else -1);n=f' ; {a:#x}{st(a)}'
         elif x.mnemonic=='adr': a=(x.address+4&~3)+int(s.split('#')[1],0);n=f' ; {a:#x}{st(a)}'
         print(f'{x.address:x} {x.mnemonic} {s}{n}')

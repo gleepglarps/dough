@@ -204,3 +204,14 @@ Tools: `bench.sh EXE..` (speed and memory fingerprint), `feel.py EXE` (real menu
 - `.gitignore` leaves out everything that isn't named in it. Track A (`app`, `shim`, `test`, `setup.sh`, `out`) is not in the public part, as it is built on LG's files.
 - Tested from an empty folder with only the public files and the KDZ: 282 s from `setup_phone.py` to the home screen; `state.bin` came out identical.
 - The camera is not emulated and won't be: opening it hangs the phone on a striped "Loading" picture, and End does nothing. Restart gets out of it.
+
+## SIM, network, calls, messages, memory card, battery (2027-01-01)
+The radio side is not emulated. The phone's requests to its modem software are trapped and answered natively, and the real callbacks are called (`emu/core/ctl.h`, `calls.h`). Live commands: `do sim NAME|NUMBER`, `do sim -`, `signal`, `battery`, `call`, `hangup`, `answer`, `sms HEX`, `sd FILE`, `sd -`, `info`. Packet 'E' tells the window what happened.
+- SIM: reader F6100000, interrupts 128-131; `sim.h` is a small virtual card. The carrier name is EF_SPN with display byte 0. It is read only at the start: taking the card out live shows "SIM Card removed. Turn on after inserting SIM", and putting one in live gives "Inactive USIM". So the window always restarts for it.
+- Registration is reported from 16 s of phone time on. The phone lowers the bars by one per report, hence the repeats.
+- Calls: table 41d741dc (10 x 45h: index, modem id, state). Traps 465d5638 dial, 465d5764 answer, 46603320 hang up, 466033c4 hold, 465d57ec swap, 465d57a8 retrieve, 465d586e join, 465d582a split, 465d58ec/5974 tones. Callbacks are Thumb (address | 1), otherwise a task dies. Names and arguments are in `calls.h`.
+- Messages: 466b5d94 send, 46595959 arrive, 46595545 result. `emu/sms.py` does the air format both ways (7 bit and Unicode, long ones in parts); run it for a self-check.
+- Memory card: PL180 at F7301000, interrupt 152, change interrupt F44000B8, switch pin F43001E0 bit 9 (low = card in). The phone reads the pin three times, 20 ms apart. `emu/fat.py` makes the image; the phone reads and writes it. Moving files from the PC onto it is left out for now, `fat.py` can already do it.
+- Battery: message 2F44h, level at +0Ch: 5 full, 4, 3, 2 empty, 1 and 0 "Low battery".
+- Tested on the Polish phone in the window: SIM, name, Polish text, 285-character text in two parts, call declined, answered, second call with the first on hold, hang up, signal, battery, card, save and load with both cards. On the English one: sending, outgoing call picked up, ended by either side. NOT tested: joining calls, transfer, key tones in a call, sending long or accented texts from the phone. No voice in calls.
+- Linux and macOS builds were not repeated after this change.

@@ -8,6 +8,8 @@ static u64 kdown; static u64 keys(void){ return ~(kdown|(now<4000000000ull?1ull<
 void soc_key(int pos,int down){ u64 b=1ull<<(pos&63); if(!!(kdown&b)==!!down) return; kdown^=b; src_raise(down?0xF4D000F0:0xF4D000FC); }
 u8 i2c_dev_read(int d,int r,u8*g){ if(d==0x48){ int v=(r&0xF0)==0xC0?3700-(tcx*2+1)*3440/480:(r&0xF0)==0xD0?3820-(tcy*2+1)*3555/800:0; return r&1?(v&15)<<4:v>>4; } return g[r&255]; }
 static u32 rd_reg(u32 a){
+  if(a>=MC&&a<MC+0x7000) return sd_rd(a);
+  if(a>=SM+0x10&&a<SM+0x2000) return sim_rd(a);
   if((a>>20)==0xF49||(a>>20)==0xF4A){ int u=(a>>20)&1?0:1; switch(a&0xFF){ case 0x54: return gt_val(u,2); case 0x34: return gt_val(u,0); case 0x44: return gt_val(u,1); } }
   if((a>>20)==0xF40||(a>>20)==0xF41){ int u=a>>20&1; if((a&0xFF)==0x40) return cc_val(u,0); if((a&0xFF)==0x48) return cc_val(u,1); }
   switch(a){
@@ -25,6 +27,7 @@ static u32 rd_reg(u32 a){
   }
   if(a==0xF4D00018) return (u32)keys(); if(a==0xF4D0001C) return keys()>>32; if(a==0xF4D00020) return keys()>>56&0xFF;
   if(a==0xF43001B4) return tcd?REG(a)&~0x200u:REG(a)|0x200;     // pen pin: low = finger on the screen
+  if(a==0xF43001E0) return sdf?REG(a)&~0x200u:REG(a)|0x200;     // memory card switch: low = a card is in
   if(a==0xF43000F4) return REG(a)|0x200;                         // headset pin: high = nothing plugged in
   if(a==0xF43000A0) return REG(a)|0x200;                         // charger detect pin: high = no charger plugged in
   if(a==0xF45000C8) return REG(a)|0xE000;                        // PLL locked
@@ -40,8 +43,8 @@ static void wr_reg(u32 a,u32 v,int size){
   if((a>>20)==0xF49||(a>>20)==0xF4A){ int u=(a>>20)&1?0:1; switch(a&0xFF){ case 0x54: gt_set(u,2,v); return; case 0x34: gt_set(u,0,v); return; case 0x44: gt_set(u,1,v); return;
       case 0x60:{ u32 r=REG(a)&0x1100; if(v&0x200)r|=0x100; if(v&0x400)r&=~0x100u; if(v&0x2000)r|=0x1000; if(v&0x4000)r&=~0x1000u; if((v&0x600)==0x600) r|=0x100; if((v&0x6000)==0x6000) r|=0x1000; REG(a)=r|(v&0xFF); gt_go(u,2,r>>8&1); gt_go(u,0,v&1); gt_go(u,1,v>>4&1); return; } } }
   if((a>>20)==0xF40||(a>>20)==0xF41){ int u=a>>20&1,o=a&0xFF; if(o==0x40||o==0x48){ cc_set(u,o>>3&1,v); return; } if(o==0x10){ REG(a)=v; cc_con(u,v); return; } if(o==0x14||o==0x18){ REG(a)=v; cc_all(u); return; } if(o>=0x50&&o<0x70){ REG(a)=v; cc_arm(u,(o-0x50)/4); return; } }
-  if(a==0xF730100C){ REG(a)=v; if(v&0x400) REG(0xF7301034)|=(v&0x40)?4:0x80; return; }   // empty card slot: a command that wants an answer times out
-  if(a==0xF7301038){ REG(0xF7301034)&=~v; return; }
+  if(a>=MC&&a<MC+0x7000){ sd_wr(a,v); return; }
+  if(a>=SM+0x10&&a<SM+0x2000){ sim_wr(a,v); return; }
   switch(a){
     // signal processor stand-in: +1C sets / +20 clears / +24 shows the shared flags, SCU+30 rings its bell; it clears flag 0 after taking a boot command
     case 0xF600001C: REG(0xF6000024)|=v; return; case 0xF6000020: REG(0xF6000024)&=~v; return;

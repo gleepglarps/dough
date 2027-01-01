@@ -11,38 +11,38 @@
 <style>
 /* What only this app has: the phone on the stage, and its bar. */
 .stage { padding: 0; }
-#mid { display: grid; place-items: center; min-width: max-content; min-height: 100%; padding: calc(var(--top) + 8px) 20px calc(var(--foot, 58px) + 8px); }
+#mid { display: grid; place-items: center; min-width: max-content; min-height: 100%; padding: calc(var(--top) + 8px) 20px 14px; }
 #phone { position: relative; }
 #phone svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 14px 22px #0005); }
 #scr { position: absolute; overflow: hidden; background: #000; }
 canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: pointer; transition: opacity .25s; }
-.foot-bar { flex-wrap: wrap; }
 @media (width >= 960px) { .notices { justify-items: start; bottom: var(--gap); } }   /* beside the phone, not on its keys */
-#cols > button { min-width: 30px; padding: 0; }
-.swatch { width: 20px; height: 20px; border-radius: 99px; background: var(--c); box-shadow: inset 0 0 0 1px light-dark(#0000001f, #ffffff2e); }
+.swatch { flex: none; width: 20px; height: 20px; border-radius: 99px; background: var(--c); box-shadow: inset 0 0 0 1px light-dark(#0000001f, #ffffff2e); }
 #s { margin-left: 8px; color: var(--muted); font-weight: 400; font-variant-numeric: tabular-nums; }
+.ask { display: grid; gap: 10px; }
+.ask label { display: grid; gap: 5px; color: var(--muted); }
+.ask .field { width: 100%; color: var(--ink); }
+.ask p { margin: 0; }
+.ask .field input { outline: none; }
+.menu .swatch { margin-left: auto; }
 #card { margin: 14px auto 18px; border-radius: 3.2mm; background: var(--raised); box-shadow: inset 0 0 0 1.5px var(--muted); }
 </style>
 <div class="window">
   <main class="stage"><div id="mid"><div id="phone"></div></div></main>
   <header class="toolbar">
     <h1 class="title">Dough<span id="s">Starting</span></h1>
-    <button type="button" class="round glass" id="again" aria-label="Restart" title="Restart"><i data-icon="restart" data-size="20"></i></button>
-    <button type="button" class="round glass" id="b" aria-label="Save" title="Save"><i data-icon="diskette" data-size="20"></i></button>
+    <button type="button" class="round glass" id="talk" aria-label="Calls and Messages" title="Calls and Messages" aria-haspopup="menu" aria-expanded="false"><i data-icon="phone-rounded" data-size="20"></i></button>
+    <button type="button" class="round glass" id="slot" aria-label="SIM, Battery and Memory Card" title="SIM, Battery and Memory Card" aria-haspopup="menu" aria-expanded="false"><i data-icon="sim-card" data-size="20"></i></button>
     <button type="button" class="round glass" id="more" aria-label="More" title="More" aria-haspopup="menu" aria-expanded="false"><i data-icon="menu-dots" data-size="20"></i></button>
     <button type="button" class="round main" id="snap" aria-label="Screenshot" title="Screenshot" aria-haspopup="menu" aria-expanded="false"><i data-icon="camera" data-size="20"></i></button>
   </header>
-  <footer class="foot-bar" id="bar">
-    <span class="pill segments glass" id="cols" role="group" aria-label="Color"></span>
-    <span class="pill segments glass" id="sizes" role="group" aria-label="Size"></span>
-  </footer>
 </div>
 <script src="kit/lisse.js"></script><script src="kit/icons.js"></script><script src="kit/glass.js"></script>
 <script>
 const $=i=>document.getElementById(i),store={get:(k,d)=>{try{return JSON.parse(localStorage['kp500.'+k])}catch(e){return d}},set:(k,v)=>{try{localStorage['kp500.'+k]=JSON.stringify(v)}catch(e){}}};
 // name, body light / mid / dark, side, key face, key symbol, lamp window when dark
 const COL=[['Black','#55565b','#2b2c30','#1a1b1e','#3a3b40','#26272b','#c9cacf','#8e2a1a'],['Anodizing Silver','#d3d5d8','#9a9da2','#7d8085','#b9bcc0','#b4b7bb','#2a2b2e','#c23a26'],['Elegant Gold','#cdb798','#a48b6c','#86704f','#8f7757','#b39c7d','#3a2c1c','#a33a2c'],['Vandyke Brown','#6d5444','#46342a','#30231c','#5a4436','#4d3a2f','#d9cdc2','#9c3520'],
-['Delicious White','#ffffff','#eeeff2','#d3d5da','#3d8fc4','#f3f4f6','#4a4c52','#4a4244'],['Pink','#f0bccd','#dd9bb2','#c07f98','#b9b6ba','#e2a5ba','#4a3038','#4a3438'],['Black with red sides','#47474b','#232326','#151517','#b3202c','#222225','#c9cacf','#8e2a1a'],['Black and gold, limited edition','#47474b','#232326','#151517','#c99f58','#222225','#d8b46c','#4a3520']];
+['Delicious White','#ffffff','#eeeff2','#d3d5da','#3d8fc4','#f3f4f6','#4a4c52','#4a4244'],['Pink','#f0bccd','#dd9bb2','#c07f98','#b9b6ba','#e2a5ba','#4a3038','#4a3438'],['Black and Red','#47474b','#232326','#151517','#b3202c','#222225','#c9cacf','#8e2a1a'],['Black and Gold','#47474b','#232326','#151517','#c99f58','#222225','#d8b46c','#4a3520']];
 // Everything below is in millimetres on a 55.4 x 106.5 mm phone with its 3.0 inch screen (39.2 x 65.3), measured from a front-on product photo.
 const W=55.4,H=106.5,SX=8.1,SY=18.6,SW=39.2,SH=SW*400/240;
 const hs='M-2.3 .75C-2.5-1.15 2.5-1.15 2.3 .75Q2.25 1.1 1.85 1.05L1.25.95Q.9.9.95.3Q0 0-.95.3Q-.9.9-1.25.95L-1.85 1.05Q-2.25 1.1-2.3.75Z';
@@ -65,24 +65,23 @@ ${side(19,-.75,43.7,10.1,'Volume up',.5)}${side(27,-.75,54.2,10.1,'Volume down',
 // ---- colour and size
 let col=store.get('colour',0),size=store.get('size','fit'),dpmm=store.get('dpmm',96/25.4*devicePixelRatio);   // dpmm = real screen dots per millimetre, set with the bank card
 const {make,icon}=Glass;
-COL.forEach((c,i)=>{const d=make('span','swatch'),e=make('button','',d);e.type='button';e.dataset.value=i;e.title=c[0];e.setAttribute('aria-label',c[0]);e.setAttribute('aria-pressed',i==col);d.style.setProperty('--c',i>5||i==4?`linear-gradient(90deg,${c[2]} 62%,${c[4]} 62%)`:`linear-gradient(${c[1]},${c[2]})`);$('cols').append(e)});Glass.segments($('cols'),v=>{col=+v;store.set('colour',col);paint()});
 function paint(){const c=COL[col]||COL[0],p=$('phone').style;['hi','mid','lo','side','key','ic','lamp'].forEach((n,i)=>p.setProperty('--'+n,c[i+1]));const g=col==7;p.setProperty('--rim1',g?'#e2bd76':'#5d5e63');p.setProperty('--rim2',g?'#93702f':'#a9abb0')}
-for(const [k,n] of [['fit','Fit'],['real','Real Size'],['1','1×'],['2','2×']]){const e=make('button','',n);e.type='button';e.dataset.value=k;e.setAttribute('aria-pressed',k==size);$('sizes').append(e)}
-Glass.segments($('sizes'),v=>{size=v;store.set('size',v);place();if(v=='real'&&!store.get('dpmm',0))adjust()});
+const SIZES=[['fit','Fit'],['real','Real Size'],['1','1×'],['2','2×']],setSize=v=>{size=v;store.set('size',v);place();if(v=='real'&&!store.get('dpmm',0))adjust()};
 // Real size: the page cannot know how large the monitor is, so a bank card (85.6 x 54 mm everywhere) tells it.
 function adjust(){const box=make('div');box.id='card';const r=make('input');r.type='range';r.min=2;r.max=14;r.step=.02;r.value=dpmm;r.setAttribute('aria-label','Size of the outline');const fit=()=>{const k=dpmm/devicePixelRatio;box.style.width=85.6*k+'px';box.style.height=54*k+'px'};r.oninput=()=>{dpmm=+r.value;fit();place()};fit();
  Glass.dialog({title:'Match Real Size',content:make('div','',make('p','','Hold a bank card against the screen and drag until the outline is as large.'),box,r),buttons:[{name:'Done',isMain:true,run:()=>{store.set('dpmm',dpmm)}}]})}
-function place(){const d=devicePixelRatio,bar=$('bar').offsetHeight;document.documentElement.style.setProperty('--foot',bar+'px');
- const k=size=='fit'?Math.max(2,Math.min((innerHeight-58-bar-16)/H,(document.documentElement.clientWidth-40)/W)):size=='real'?dpmm/d:240*size/d/SW,p=$('phone'),s=$('scr');   // k = page pixels per millimetre
+function place(){const d=devicePixelRatio;
+ const k=size=='fit'?Math.max(2,Math.min((innerHeight-58-24)/H,(document.documentElement.clientWidth-40)/W)):size=='real'?dpmm/d:240*size/d/SW,p=$('phone'),s=$('scr');   // k = page pixels per millimetre
  p.style.width=W*k+'px';p.style.height=H*k+'px';
  const r=p.getBoundingClientRect(),v=document.querySelector('.stage'),X=r.left+v.scrollLeft,Y=r.top+v.scrollTop,snap=v=>Math.round(v*d)/d;s.style.left=snap(X+SX*k)-X+'px';s.style.top=snap(Y+SY*k)-Y+'px';s.style.width=snap(SW*k)+'px';s.style.height=snap(SH*k)+'px';
  c.style.imageRendering=size=='1'||size=='2'?'pixelated':'auto'}
 addEventListener('resize',place);
 // ---- the phone itself
-const c=$('c'),g=c.getContext('2d'),s=$('s'),b=$('b'),im=g.createImageData(240,400);let n=-1,lights='',q=[],busy=0,down=0;
+const c=$('c'),g=c.getContext('2d'),s=$('s'),im=g.createImageData(240,400);let n=-1,seen=-1,lights='',q=[],busy=0,down=0;
 function lamps(l){if(l==lights)return;lights=l;const [k,v]=l.split(',').map(Number);$('keys').classList.toggle('lit',k>0);c.style.opacity=v?Math.min(1,.4+v*.06):.04}   // k = key lamps, v = screen light 0 to 10, both as the firmware sets them
-async function loop(){for(;;){try{const r=await fetch('/frame?n='+n+'&l='+lights),h=r.headers,a=new Uint16Array(await r.arrayBuffer());n=+h.get('x-n');lamps(h.get('x-lights'));
+async function loop(){for(;;){try{const r=await fetch('/frame?n='+n+'&l='+lights+'&e='+seen),h=r.headers,a=new Uint16Array(await r.arrayBuffer());n=+h.get('x-n');lamps(h.get('x-lights'));
  if(a.length){const d=im.data;for(let i=0,j=0;i<96000;i++,j+=4){const v=a[i];d[j]=(v>>11)*255/31;d[j+1]=(v>>5&63)*255/63;d[j+2]=(v&31)*255/31;d[j+3]=255}g.putImageData(im,0,0)}
+ const e=+h.get('x-events');if(seen<0||e<seen)seen=e;else if(e>seen){const k=seen;seen=e;news(k)}
  if(h.get('x-dead')=='1'){s.textContent='The phone stopped';return}
  s.textContent='Speed '+h.get('x-speed');s.title='Phone processor at '+h.get('x-mhz')+' MHz'}catch(e){s.textContent='Not connected';await new Promise(r=>setTimeout(r,1000))}}}
 async function flush(){if(busy)return;busy=1;while(q.length){const t=q.join('\n');q=[];try{await fetch('/in',{method:'POST',headers:{'X-Phone':'1'},body:t})}catch(e){}}busy=0}
@@ -94,10 +93,40 @@ let ac=null,end=0,peak=0;async function sound(){let p=-1;for(;;){try{const r=awa
  const u=ac.createBuffer(2,n,44100),l=u.getChannelData(0),t=u.getChannelData(1);for(let i=0;i<n;i++){l[i]=a[2*i]/32768;t[i]=a[2*i+1]/32768;const v=Math.abs(l[i]);if(v>peak)peak=v}
  const o=ac.createBufferSource();o.buffer=u;o.connect(ac.destination);if(end<ac.currentTime+.005)end=ac.currentTime+.2;o.start(end);end+=n/44100}catch(e){await new Promise(r=>setTimeout(r,1000))}}}
 addEventListener('pointerdown',()=>{if(!ac){ac=new AudioContext({sampleRate:44100});sound()}else if(ac.state=='suspended')ac.resume()},true);
-const post=p=>fetch(p,{method:'POST',headers:{'X-Phone':'1'}}).then(r=>r.text()).catch(()=>'0');
-b.onclick=async()=>{b.disabled=true;const ok=await post('/save')=='1';b.disabled=false;Glass.notice(ok?{title:'Saved',text:'The phone starts from here next time.',icon:'check-circle'}:{title:'The phone wasn’t saved',text:'Check that there is room on the disk, then save again.',icon:'danger-triangle',stays:true})};
-$('again').onclick=async()=>{if(await Glass.ask({title:'Restart the Phone?',text:'It starts up again, which takes about half a minute. What is open closes.',buttons:[{name:'Cancel'},{name:'Restart',isMain:true}]})=='Restart')await post('/restart')};
-$('more').onclick=e=>Glass.menu(e,[{name:'Match Real Size',icon:'ruler',run:adjust},{name:'Credits',icon:'info-circle',run:()=>Glass.dialog({title:'Credits',content:make('div','',make('p','','Solar icons by 480 Design (CC BY 4.0). Inter by The Inter Project Authors (OFL). Lisse (MIT).'),make('p','','Dough is a fan project, not made, approved or supported by LG. The software on the phone belongs to LG.')),buttons:[{name:'Done',isMain:true}]})}]);
+const post=(p,b)=>fetch(p,{method:'POST',headers:{'X-Phone':'1'},body:b?JSON.stringify(b):undefined}).then(r=>r.text()).catch(()=>'0');
+const good=async(p,b,title,text)=>{const ok=await post(p,b)=='1';if(!ok)Glass.notice({title,text,icon:'danger-triangle',stays:true});return ok};
+const state=()=>fetch('/state').then(r=>r.json()).catch(()=>({}));
+async function news(k){const l=await fetch('/events?n='+k).then(r=>r.json()).catch(()=>[]);for(const e of l)if(e.kind=='message')Glass.notice({title:'Message to '+e.who,text:e.text,icon:'chat-round-line',stays:true})}
+// a menu that first asks the phone how things stand
+const menu=(id,items)=>{$(id).onclick=async e=>{const on=e.currentTarget;if(on.ariaExpanded=='true')return Glass.menu(on,[]);Glass.menu(on,items(await state()))}};
+// a small form: fields are [key, label, attributes]
+function form(title,text,fields,name,run){const all={},box=make('div','ask');if(text)box.append(make('p','',text));
+ for(const [k,label,a] of fields){const i=make(a.rows?'textarea':'input');for(const x in a)if(x!='value')i.setAttribute(x,a[x]);i.value=a.value||'';all[k]=i;box.append(make('label','',label,a.rows?i:make('span','field large',i)))}
+ const go=async()=>{const bad=Object.values(all).find(i=>!i.checkValidity());if(bad){bad.reportValidity();return false}return await run(Object.fromEntries(Object.entries(all).map(([k,i])=>[k,i.value.trim()])))};
+ const d=Glass.dialog({title,content:box,buttons:[{name:'Cancel'},{name,isMain:true,run:go}]});
+ for(const i of Object.values(all))if(i.tagName=='INPUT')i.onkeydown=async e=>{if(e.key=='Enter'){e.preventDefault();if(await go()!==false)d.close()}};
+ Object.values(all).find(i=>!i.value)?.focus();if(!box.contains(document.activeElement))Object.values(all)[0].focus()}
+const tel={type:'tel',required:'',maxlength:20,pattern:'[+]?[0-9*#]+',autocomplete:'off',placeholder:'+48600100200'};
+const plain=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/Ł/g,'L').replace(/[^ -{}~]/g,'');   // what fits on a SIM
+function sim(now){form(now?'Carrier':'Insert a SIM Card','The phone restarts to read it.',[['name','Carrier name',{maxlength:16,required:'',autocomplete:'off',value:now?now.name:store.get('carrier','Dough')}],['number','Your number',{...tel,value:now?now.number:store.get('number','+48500600700')}]],now?'Restart':'Insert',async v=>{v.name=plain(v.name);if(!v.name)return false;store.set('carrier',v.name);store.set('number',v.number);return good('/sim',v,'The SIM card wasn’t read','Try again in a moment.')})}
+const off={title:'The phone isn’t ready',text:'Wait until it has found its network, then try again.'};
+menu('talk',s=>!s.sim?[{name:'Insert SIM Card',icon:'sim-card',run:()=>sim()}]:[
+ {name:'Call the Phone',icon:'incoming-call-rounded',run:()=>form('Call the Phone','',[['number','From',{...tel,value:store.get('caller','')}]],'Call',v=>{store.set('caller',v.number);return good('/call',v,off.title,off.text)})},
+ {name:'Hang Up',icon:'end-call-rounded',isOff:!s.calls,run:()=>post('/hangup')},
+ {name:'Text the Phone',icon:'chat-round-dots',run:()=>form('Text the Phone','',[['from','From',{required:'',maxlength:20,autocomplete:'off',placeholder:'+48600100200',value:store.get('sender','')}],['text','Message',{required:'',maxlength:1000,rows:4}]],'Send',v=>{store.set('sender',v.from);return good('/message',v,off.title,off.text)})},
+ null,{name:'Pick Up My Calls',icon:'phone-calling-rounded',isOn:s.answer,run:()=>post('/answer',{value:s.answer?0:1})}]);
+const BAT=[[5,'Full'],[4,'Two Bars'],[3,'One Bar'],[2,'Empty'],[1,'Low Warning']],batIcon=v=>v>4?'battery-full':v>2?'battery-half':'battery-low',sigIcon=v=>v>3?'signal':v>1?'signal-medium':v?'signal-low':'signal-zero';
+menu('slot',s=>[
+ {name:'Signal',icon:sigIcon(s.sim?s.bars:0),isOff:!s.sim,run:()=>Glass.menu($('slot'),[5,4,3,2,1,0].map(v=>({name:v?v+(v>1?' Bars':' Bar'):'No Bars',isOn:v==s.bars,run:()=>post('/signal',{value:v})})))},
+ {name:'Battery',icon:batIcon(s.battery),run:()=>Glass.menu($('slot'),BAT.map(([v,name])=>({name,isOn:v==s.battery,run:()=>post('/battery',{value:v})})))},
+ null,...s.sim?[{name:'Carrier',icon:'pen',run:()=>sim(s)},{name:'Remove SIM Card',icon:'sim-card',run:async()=>{if(await Glass.ask({title:'Remove the SIM Card?',text:'The phone restarts without it.',buttons:[{name:'Cancel'},{name:'Remove',isMain:true}]})=='Remove')post('/sim',{})}}]:[{name:'Insert SIM Card',icon:'sim-card',run:()=>sim()}],
+ null,{name:s.card?'Remove Memory Card':'Insert Memory Card',icon:'sd-card',run:()=>good(s.card?'/card/out':'/card/in',0,'The memory card didn’t work','Check that 2 GB are free on the disk.')}]);
+async function save(){const ok=await post('/save')=='1';Glass.notice(ok?{title:'Saved',text:'The phone starts from here next time.',icon:'check-circle'}:{title:'The phone wasn’t saved',text:'Close any call and check that there is room on the disk, then save again.',icon:'danger-triangle',stays:true})}
+async function again(){if(await Glass.ask({title:'Restart the Phone?',text:'It starts up again, which takes about half a minute. What is open closes.',buttons:[{name:'Cancel'},{name:'Restart',isMain:true}]})=='Restart')await post('/restart')}
+const credits=()=>Glass.dialog({title:'Credits',content:make('div','',make('p','','Solar icons by 480 Design (CC BY 4.0). Inter by The Inter Project Authors (OFL). Lisse (MIT).'),make('p','','Dough is a fan project, not made, approved or supported by LG. The software on the phone belongs to LG.')),buttons:[{name:'Done',isMain:true}]});
+function colors(){Glass.menu($('more'),COL.map((c,i)=>({name:c[0],isOn:i==col,run:()=>{col=i;store.set('colour',i);paint()}})));
+ [...document.querySelectorAll('.popup .menu')].at(-1).querySelectorAll('button').forEach((b,i)=>{const c=COL[i],d=make('span','swatch');d.style.setProperty('--c',i>5||i==4?`linear-gradient(90deg,${c[2]} 62%,${c[4]} 62%)`:`linear-gradient(${c[1]},${c[2]})`);b.append(d)})}
+$('more').onclick=e=>Glass.menu(e,[{name:'Save',icon:'diskette',run:save},{name:'Restart',icon:'restart',run:again},null,{name:'Color',icon:'palette',run:colors},{name:'Size',icon:'maximize-square',run:()=>Glass.menu($('more'),SIZES.map(([k,name])=>({name,isOn:k==size,run:()=>setSize(k)})))},{name:'Match Real Size',icon:'ruler',run:adjust},null,{name:'Credits',icon:'info-circle',run:credits}]);
 // Screenshots: the screen alone at its own 240 x 400 dots, or the whole phone with the screen at twice that, on nothing.
 async function picture(whole){const o=document.createElement('canvas'),x=o.getContext('2d');if(!whole){o.width=240;o.height=400;x.drawImage(c,0,0);return o}
  const k=480/SW,m=1.5,v=$('phone').querySelector('svg').cloneNode(true);o.width=Math.round((W+2*m)*k);o.height=Math.round((H+2*m)*k);v.setAttribute('viewBox',[-m,-m,o.width/k,o.height/k].join(' '));v.setAttribute('width',o.width);v.setAttribute('height',o.height);v.style.cssText=$('phone').style.cssText.replace(/(^|[; ])(width|height):[^;]*;?/g,'$1');

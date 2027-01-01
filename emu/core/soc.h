@@ -8,3 +8,7 @@ u8 i2c_dev_read(int dev,int r,u8*regs); void soc_init(void); int soc_load(const 
 void soc_touch(int x,int y,int down);
 void soc_key(int pos,int down);
 extern void (*soc_pcm)(const s16*pcm,int frames,int channels,int hz);   // called with every buffer the phone plays
+int sd_insert(const char*file);
+void sim_insert(const char*network,const char*number);
+int ctl(const char*command);   // ctl.h: cards, battery, network
+const char*ctl_said(void);     // what the phone did since the last time: a call, a message; 0 = nothing more

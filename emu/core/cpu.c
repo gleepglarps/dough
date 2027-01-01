@@ -42,7 +42,7 @@ static COLD PM void slow_wr(u32 va,u32 v,int size){ u32 pa;int f=0;int pv=(cpu.c
 ACC(32,u32,4) ACC(16,u16,2) ACC(8,u8,1)
 static COLD PM void except(u32 mode,u32 vec,u32 lr){ u32 s=cpu.cpsr; setmode(mode); cpu.spsr[bank(mode)]=s; R[14]=lr;
   cpu.cpsr=(cpu.cpsr&~T_)|0x80|(mode==FIQ?0x40:0); cpu.pc=(cpu.sctlr&0x2000?0xFFFF0000:0)+vec; cpu.cpage=1;cpu.attn=1; }
-static COLD PM void undef(u32 i,u32 at){ cpu.undefs++;cpu.lastund=i;cpu.lastundpc=at; if(cpu.undefs<3) note_abort(1,at,0xEE,i); except(UND,4,at+(cpu.cpsr&T_?2:4)); }
+static COLD PM void undef(u32 i,u32 at){ if((i==0xE7F0DEF0||i==0xDEF0)&&ctl_trap(at)) return; cpu.undefs++;cpu.lastund=i;cpu.lastundpc=at; if(cpu.undefs<3) note_abort(1,at,0xEE,i); except(UND,4,at+(cpu.cpsr&T_?2:4)); }
 static COLD PM void dabort(u32 at){ cpu.fault=0;cpu.aborts++;note_abort(1,cpu.far_,cpu.dfsr,at);except(ABT,0x10,at+8); }
 static COLD int codeslow(void){ u32 pa;int f=0;int pv=(cpu.cpsr&31)!=USR;
   if(!cpu_translate(cpu.pc,0,pv,&pa,&f)||!phys(pa&~0x3FFu)){ cpu.ifsr=f;cpu.aborts++;note_abort(0,cpu.pc,f,cpu.pc);except(ABT,0xC,cpu.pc+4);return 0; }

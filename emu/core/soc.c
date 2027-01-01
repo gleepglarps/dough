@@ -1,5 +1,9 @@
 // Infineon PMB8877 (S-GOLD3) as the KP500 uses it. Register names from siemens-mobile-hacks/hwdb (sister chip PMB8876).
 #include "soc.h"
+#ifndef _WIN32
+#define _fseeki64 fseeko
+#define _ftelli64 ftello
+#endif
 static u8 *sram,*sram2,*sdram,*tcm,*ext; u8 *nand; u16 fb[240*400]; u64 now; u32 *page[65536]; Soc soc;
 #define REG(a) (*reg(a))
 u32 *reg(u32 a){ u32 *p=page[a>>16]; if(!p) p=page[a>>16]=calloc(16384,4); return p+((a&0xFFFF)>>2); }
@@ -61,7 +65,7 @@ static void nand_chain(u32 x){ if(!nf.pend) return; nf.pend=0; u32 a=REG(0xF3000
 void dma_irq(void){ u32 s=REG(0xF3000004)|REG(0xF300000C); REG(0xF3000000)=s; level(35,REG(0xF300000C)); for(int c=0;c<8;c++) level(36+c,REG(0xF3000004)>>c&1); }
 static void fc_ack(u32 v){ if(nf.st==2&&(v&6)){ if(nf.cmd==0x80||nf.cmd==0x85){ if((s32)nf.left<=0){ nand_put(nf.col,nf.wb,nf.wn);nf.col+=nf.wn/2;nf.wn=0;nf.st=1; } } else if(nf.rp>=nf.rn) nf.st=(REG(FC+0x2C)&4)&&nf.cmd!=0x90?8:1; } else if((nf.st==1||nf.st==8)&&(v&9)) nf.st=0; fc_irq(); }
 // ---- generic DMA channel
-static void dma_run(u32 c){ u32 b=0xF3000100+c*32,cfg=REG(b+0x10); if(!(cfg&1)) return; if(REG(b)==0xF1008004) return; /* Bluetooth serial input: nothing ever arrives */ int guard=0;
+static void dma_run(u32 c){ u32 b=0xF3000100+c*32,cfg=REG(b+0x10); if(!(cfg&1)) return; if(REG(b)==0xF1008004) return; if(REG(b)>>16==0xF730||REG(b+4)>>16==0xF730) return; /* the SD card starts its own */ /* Bluetooth serial input: nothing ever arrives */ int guard=0;
   for(;;){ u32 s=REG(b),d=REG(b+4),l=REG(b+8),k=REG(b+12); int sw=1<<(k>>18&7),dw=1<<(k>>21&7); u32 n=(k&0xFFF)*sw; u8 q[32]; u32 have=0;
     for(u32 i=0;i<n;i+=sw){ u32 v=dma_rd(s,sw); if(k>>26&1) s+=sw; memcpy(q+have,&v,sw);have+=sw; while(have>=(u32)dw){ u32 w=0;memcpy(&w,q,dw);dma_wr(d,w,dw); if(k>>27&1)d+=dw; have-=dw;memmove(q,q+dw,have); } }
     REG(b)=s;REG(b+4)=d;REG(b+12)=k&~0xFFFu; if(k>>31){ REG(0xF3000014)|=1u<<c; if(cfg&0x8000) REG(0xF3000004)|=1u<<c; }
@@ -84,7 +88,8 @@ static void pcm_cmd(void){ static const u32 hz[9]={8000,11025,12000,16000,22050,
   if(w[0]==0){ cancel(pcm_tick,0); return; } if(w[0]==1){ cancel(pcm_tick,0); after(1000000,pcm_tick,0); return; } if(w[0]!=2||w[2]>8||!w[1]) return;
   int ch=w[3]==2?2:1,n=w[1]; if(n*ch>1400) n=1400/ch; if(soc_pcm) soc_pcm((const s16*)((u8*)&REG(0xF6001000)+0x124C),n,ch,hz[w[2]]); u64 t=pcm_at+1000000000ull*n/hz[w[2]]; cancel(pcm_tick,0); after(t>now?t-now:1000,pcm_tick,0); }
 static void rtc_go(void){ int i; for(i=0;i<nev&&ev[i].f!=rtc_tick;i++); int on=REG(0xF4700014)&1; if(on&&i==nev){ rtc_last=now; after(1000000000ull,rtc_tick,0); } else if(on) rtc_last=ev[i].at-1000000000ull; else cancel(rtc_tick,0); }
-static void rtc_tick(u32 x){ static const u8 sh[4]={0,10,16,22},w[4]={10,6,6,10}; u32 c=REG(0xF470001C),r=REG(0xF4700020),f=2; (void)x;
+static void net_tick(void);
+static void rtc_tick(u32 x){ net_tick(); static const u8 sh[4]={0,10,16,22},w[4]={10,6,6,10}; u32 c=REG(0xF470001C),r=REG(0xF4700020),f=2; (void)x;
   for(int i=0;i<4;i++){ u32 m=((1u<<w[i])-1)<<sh[i],v=(c&m)>>sh[i]; if(v+1<(1u<<w[i])){ c=(c&~m)|(v+1)<<sh[i]; break; } c=(c&~m)|(r&m); f|=8u<<(2*i); }
   REG(0xF470001C)=c; if(c==REG(0xF470002C)) f|=0x800; u32*n=&REG(0xF4700024); *n|=f; if(f>>1&*n&0x555){ REG(0xF4700010)|=2; src_raise(0xF47000F0); } rtc_last=now; after(1000000000ull,rtc_tick,0); }
 static void log_access(u32 a,int w,u32 v){ Seen*s=&soc.seen[w][(a>>2)*2654435761u>>17]; while(s->a&&s->a!=(a&~3u)) s=s==&soc.seen[w][32767]?&soc.seen[w][0]:s+1; if(!s->a){ s->a=a&~3u;s->first=cpu.r[15];s->v0=v;s->ord=++soc.ord; } s->n++; s->v=v; }
@@ -109,6 +114,9 @@ static void cc_hit(u32 k){ src_raise(0xF40000F4+(k>>3)*0x100000-4*(k&7)); cc_arm
 static void cc_all(int u){ for(int c=0;c<8;c++) cc_arm(u,c); }
 static void cc_set(int u,int t,u32 v){ cc[u].v0[t]=v&0xFFFF; cc[u].t0[t]=now; cc_all(u); }
 static void cc_con(int u,u32 v){ for(int t=0;t<2;t++){ int r=v>>(t?14:6)&1; if(r!=cc[u].run[t]){ cc[u].v0[t]=cc_val(u,t); cc[u].t0[t]=now; cc[u].run[t]=r; } } cc_all(u); }
+#include "sd.h"
+#include "sim.h"
+#include "ctl.h"
 #include "periph.h"
 u32 io_read(u32 a,int size){ u32 sh=(a&3)*8,v; 
   if(a<0xF0000000){ soc.stray++; soc.straya=a; soc.straypc=cpu.r[15]; log_access(a,0,0); return 0; }
@@ -130,14 +138,18 @@ void soc_dump(const char*fn){ FILE*f=fopen(fn,"wb"); fwrite(sram,1,0x20000,f); f
 
 // ---- save states: everything except the flash image itself, of which only changed pages are stored
 static int xf(FILE*f,void*p,size_t n,int save){ return (save?fwrite(p,1,n,f):fread(p,1,n,f))==n; }
+static int soc_state2(const char*fn,int save);
 int soc_keep;   // 1 = loading leaves the flash as it is now: a restart
-int soc_state(const char*fn,int save){ FILE*f=fopen(fn,save?"wb":"rb"); if(!f) return 0; char tag[8]="KP5SAV2"; if(!xf(f,tag,8,save)||memcmp(tag,"KP5SAV2",8)){ fclose(f);return 0; }
-  static void(*const fs[8])(u32)={nand_chain,dma_run,gt_ovf,cc_hit,rtc_tick,pcm_tick}; Cpu*c=&cpu; u8*h=c->chost; int ok=1;
+int soc_state(const char*fn,int save){ int was=armed; if(save&&running) return 0; if(save&&was) disarm(); int ok=soc_state2(fn,save); if(save){ if(was) arm(0); } else { running=0; if(rqw!=rqr) arm(0); } return ok; }
+static int soc_state2(const char*fn,int save){ FILE*f=fopen(fn,save?"wb":"rb"); if(!f) return 0; char tag[8]="KP5SAV2"; if(!xf(f,tag,8,save)||memcmp(tag,"KP5SAV2",8)){ fclose(f);return 0; }
+  static void(*const fs[10])(u32)={nand_chain,dma_run,gt_ovf,cc_hit,rtc_tick,pcm_tick,sd_dma,sim_step,sim_req,net_do}; Cpu*c=&cpu; u8*h=c->chost; int ok=1;
   #define X(v) ok&=xf(f,&v,sizeof v,save)
   X(c->r);X(c->cpsr);X(c->pc);X(c->b13);X(c->b14);X(c->spsr);X(c->fiq8);X(c->usr8);X(c->sctlr);X(c->ttbr);X(c->dacr);X(c->dfsr);X(c->ifsr);X(c->far_);X(c->tcmd);X(c->tcmi);X(c->pid);X(c->c15);X(c->halted);X(c->count);X(c->irq);X(c->fiq); (void)h;
   ok&=xf(f,sram,0x20000,save)&xf(f,sram2,0x42000,save)&xf(f,sdram,0x8000000,save)&xf(f,tcm,0x10000,save); X(fb);X(now); { int k[4]={soc.vi2c,soc.vlcd,soc.vdsp,0}; X(soc); if(!save){ soc.vi2c=k[0];soc.vlcd=k[1];soc.vdsp=k[2]; } }X(ic);X(nf);X(pgbuf);X(pgset);X(dl);X(lc);X(gt);X(cc);
   u32 n=0; if(save){ for(u32 i=0;i<65536;i++) n+=page[i]!=0; X(n); for(u32 i=0;i<65536;i++) if(page[i]){ X(i); ok&=xf(f,page[i],65536,1); } } else { X(n); while(ok&&n--){ u32 i; X(i); reg(i<<16); ok&=xf(f,page[i&65535],65536,0); } }
-  if(save){ n=0; for(int i=0;i<nev;i++) for(u32 k=0;k<6;k++) if(ev[i].f==fs[k]) n++; X(n); for(int i=0;i<nev;i++) for(u32 k=0;k<6;k++) if(ev[i].f==fs[k]){ X(ev[i].at);X(k);X(ev[i].arg); } }
-  else { X(n); nev=0; while(ok&&n--){ u32 k; X(ev[nev].at);X(k);X(ev[nev].arg); ev[nev++].f=fs[k&7]; } resched(); rtc_go(); }
+  if(save){ n=0; for(int i=0;i<nev;i++) for(u32 k=0;k<10;k++) if(ev[i].f==fs[k]) n++; X(n); for(int i=0;i<nev;i++) for(u32 k=0;k<10;k++) if(ev[i].f==fs[k]){ X(ev[i].at);X(k);X(ev[i].arg); } }
+  else { X(n); nev=0; while(ok&&n--){ u32 k; X(ev[nev].at);X(k);X(ev[nev].arg); ev[nev++].f=fs[k<10?k:0]; } resched(); rtc_go(); }
   if(!soc_keep||save){ X(ndirty); for(u32 i=0;i<131072;i++) if(ndirty[i]) ok&=xf(f,nand+(u64)i*2112,2112,save); }
+  if(soc_keep&&!save){ spare=0; net.told=-1; net.spare[0]=0; memset(net2.c,0,sizeof net2.c); memset(sc.fb,0,sizeof sc.fb); sc.ris=sc.xris=sc.stat=0; sc.mode=sc.dir=0; sd.arm=0; }   // restart: the cards stay in
+  else if(save){ X(sd);X(sc);X(simd);X(simf);X(simn);X(simtop);X(simrsp);X(simrn);X(spare);X(net);X(net2); } else if(!xf(f,&sd,sizeof sd,0)) memset(&sd,0,sizeof sd); else if(xf(f,&sc,sizeof sc,0)){ X(simd);X(simf);X(simn);X(simtop);X(simrsp);X(simrn); spare=0; xf(f,&spare,4,0); xf(f,&net,sizeof net,0); if(!xf(f,&net2,sizeof net2,0)) memset(&net2,0,sizeof net2); } else { memset(&sc,0,sizeof sc); spare=0; }   // older saves end here: no cards
   fclose(f); if(!save){ cpu_mode(cpu.cpsr); cpu_flush(); } return ok; }
